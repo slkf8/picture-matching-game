@@ -1,0 +1,11 @@
+{
+  "name": "語言治療遊戲庫",
+  "short_name": "遊戲庫",
+  "lang": "zh-Hant-HK",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f3d27a",
+  "theme_color": "#f3d27a",
+  "icons": [{ "src": "icon.png", "sizes": "512x512", "type": "image/png" }]
+}

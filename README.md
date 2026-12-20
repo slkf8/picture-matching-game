@@ -1,139 +1,62 @@
-# 圖片配對練習
+# 語言治療遊戲庫
 
-這是一個可部署到 GitHub Pages 的靜態網頁應用，用於 iPad 上進行「人物／職業圖片配對」練習。題庫以本地 ZIP 匯入，瀏覽器會在裝置端解壓、讀取圖片、顯示題目並判斷答案，不需要後端、資料庫或登入。
+給語言治療師和小朋友一對一使用的 iPad 網頁遊戲。首頁列出所有遊戲，每個遊戲獨立。
 
-## 安裝
+放上 Surface 的步驟見 [docs/部署到Surface.md](docs/部署到Surface.md)。
+
+## 資料夾
+
+| 位置 | 內容 |
+|---|---|
+| `home/` | 首頁。只讀遊戲清單，不知道遊戲內部怎樣運作 |
+| `games/<遊戲>/` | 每個遊戲的程式、圖片和資料 |
+| `scripts/` | 建置整個網站、字體和離線快取 |
+| `tools/prepare-images.py` | 把原圖裁切、縮小成遊戲用的 WebP |
+| `dist/` | 建置結果，網站實際使用的就是這個資料夾 |
+
+## 常用指令（需要 Node 20 或以上）
 
 ```bash
 npm install
-```
-
-## 本地啟動
-
-```bash
-npm run dev
-```
-
-## 建置
-
-```bash
 npm run build
+npm run preview
 ```
 
-建置結果會輸出到 `dist/`。
+`npm run preview` 在本機 http://localhost:4173 開啟建置好的版本。
 
-## GitHub Pages 部署提示
+## 修改「職業配對」的文字和題目
 
-目前 `vite.config.ts` 使用：
+改 `games/occupation-matching/content/content.json`，再執行 `npm run build`。
 
-```ts
-base: "./"
+- `zh`、`en`：中文和英文名稱。
+- `color`：職員證的顏色，寫成 `#ee6f50` 這種格式。證件號碼按職業在檔案內的次序自動編排。
+- `items`：這個職業的正確物品。
+- `workplace`、`duty`：正確的場所和職責。
+- `avoid`：不可以當干擾項的物品、場所或職責，例如獸醫的 `stethoscope`。
+
+圖片檔名就是 id，例如物品 `hose` 用 `content/items/hose.webp`。缺圖或寫錯 id 時，建置會停止並列出錯誤，網站維持原來的版本。
+
+### 加入新圖
+
+把原圖放進 `people/`、`items/`、`workplaces/`、`duties/` 資料夾，然後執行（需要 `pip install pillow numpy scipy`）：
+
+```bash
+python3 tools/prepare-images.py <原圖資料夾> games/occupation-matching/content
 ```
 
-這個設定通常能安全部署到 GitHub Pages 子路徑。如果你想改成固定 repository 路徑，可以改為：
+資料夾內只放新圖，同名的舊圖會被覆蓋。人物要用白色背景的全身圖，工具會自動去背；如果手臂和身體之間仍有白色，要自己修掉。
 
-```ts
-base: "/repo-name/"
-```
+### 字體
 
-## 題庫 ZIP 結構
+中文字用「昭源環方」（Chiron GoRound TC，OFL 授權，可免費使用）。建置時會自動抽出用到的字，新增文字後重新執行 `npm run build` 就可以。
 
-ZIP 可以有一層外包資料夾，也可以直接放 `manifest.json`、`people/`、`items/` 和選用的 `workplaces/`。
+## 加入新遊戲
 
-```txt
-matching-pack/
-  manifest.json
-  people/
-    firefighter.png
-    vet.png
-  items/
-    fire.png
-    fire-truck.png
-    ladder.png
-    cat.png
-    dog.png
-    stethoscope.png
-    hammer.png
-  workplaces/
-    fire-station.png
-    animal-clinic.png
-```
+在 `games/` 開一個新資料夾，首頁會自動出現新卡片，不用改首頁。每個遊戲只需要遵守四點：
 
-支援圖片格式：`.png`、`.jpg`、`.jpeg`、`.webp`。會自動忽略 `__MACOSX`、`.DS_Store` 和非圖片檔。
+1. 有 `game.json`：`name`、`description`、`cover`（封面檔名），可選 `color`（卡片的顏色）、`order`（排序）。
+2. 有 `package.json`，執行 `npm run build` 會把可用的網頁輸出到自己的 `dist/`，入口是 `index.html`，封面也在裏面。
+3. 網頁內所有路徑用相對路徑（Vite 設定 `base: "./"`）。
+4. 有一個返回首頁的連結，指向 `../../`。
 
-人物圖片 id 來自 `people/` 內的檔名，例如 `people/firefighter.png` 的 id 是 `firefighter`。物品圖片 id 來自 `items/` 內的檔名，例如 `items/fire-truck.png` 的 id 是 `fire-truck`。
-
-## manifest.json 範例
-
-```json
-{
-  "title": "職業圖片配對",
-  "version": "1.0.0",
-  "activities": [
-    {
-      "id": "firefighter",
-      "displayName": "消防員",
-      "englishName": "Firefighter",
-      "category": "occupation",
-      "personImage": "people/firefighter.png",
-      "correctItems": ["fire", "fire-truck", "ladder"],
-      "workplaceId": "fire-station"
-    },
-    {
-      "id": "vet",
-      "displayName": "獸醫",
-      "englishName": "Vet",
-      "category": "occupation",
-      "personImage": "people/vet.png",
-      "correctItems": ["cat", "dog"],
-      "workplaceId": "animal-clinic"
-    }
-  ],
-  "items": [
-    {
-      "id": "fire",
-      "displayName": "火",
-      "englishName": "fire",
-      "image": "items/fire.png"
-    },
-    {
-      "id": "cat",
-      "displayName": "貓",
-      "englishName": "cat",
-      "image": "items/cat.png"
-    }
-  ],
-  "workplaces": [
-    {
-      "id": "fire-station",
-      "displayName": "消防局",
-      "englishName": "fire station",
-      "image": "workplaces/fire-station.png"
-    },
-    {
-      "id": "animal-clinic",
-      "displayName": "動物診所",
-      "englishName": "animal clinic",
-      "image": "workplaces/animal-clinic.png"
-    }
-  ]
-}
-```
-
-每個 activity 代表一個人物題目。可以使用 `personImage` 明確指定人物圖片；如果沒有指定，網站會用 `activity.id` 到 `people/` 尋找同名圖片。`correctItems` 是唯一答案來源，裡面的每個 item id 都必須能對應到 `items/` 內的圖片，或對應到 `manifest.items[].image`。
-
-顯示選項時，網站會先加入該題全部 `correctItems`，再從其他 `items/` 隨機抽取干擾項。若 activity 有 `distractorCount`，會使用該數量；否則最多顯示 12 張選項。提交答案時，只以 `correctItems` 判斷正確、漏選與多選。
-
-工作場所句型模式使用 `activity.workplaceId` 判斷答案，並對應到 `manifest.workplaces[].id`。如果題庫沒有提供 `workplaces`，網站仍可開啟，但場所模式會顯示「此題庫未提供工作場所選項」。
-
-## iPad 使用流程
-
-1. 打開網站。
-2. 點選「匯入題庫 ZIP」。
-3. 選擇本地 ZIP 題庫包。
-4. 題庫載入後會自動進入第一題。
-5. 點選右側或下方的物品圖片來選擇，再點一次可取消。
-6. 點「提交答案」查看漏選、多選與正確結果。
-7. 可選「再做一次」、「隨機下一題」或「選擇人物」。
-
-練習紀錄會保存在瀏覽器的 `localStorage` 中，包含已做次數、正確率、最近題目和最近一次分數。
+可以複製 `games/occupation-matching/` 作起點。用 `localStorage` 儲存資料時，名稱要加上遊戲自己的字首，避免和其他遊戲相撞。

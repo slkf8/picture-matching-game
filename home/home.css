@@ -1,0 +1,56 @@
+* { box-sizing: border-box; margin: 0; }
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  overflow-x: hidden;
+  background: #f3d27a;
+  color: #232a52;
+  font-family: "GoRound", "PingFang HK", "PingFang TC", "Noto Sans HK", "Noto Sans CJK HK", system-ui, sans-serif;
+  font-weight: 700;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+  touch-action: manipulation;
+}
+
+h1 { font-size: 32px; font-weight: 900; line-height: 76px; flex: none; padding: 0 24px; }
+.rail { height: 10px; flex: none; background: #232a52; }
+main { flex: 1; min-height: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 6px 36px; align-content: start; padding: 0 34px 30px; }
+
+.game { display: block; padding-top: 46px; color: inherit; text-decoration: none; }
+.game:active { transform: scale(0.98); }
+.game:focus-visible { outline: 4px solid #2f5fc4; outline-offset: 3px; }
+.badge { position: relative; display: flex; flex-direction: column; border-radius: 18px; background: #fff; box-shadow: 0 5px 0 #c9a03f; rotate: -0.8deg; }
+.game:nth-child(even) .badge { rotate: 0.9deg; }
+.strap { position: absolute; left: 50%; top: -52px; width: 34px; height: 52px; margin-left: -17px; background: var(--color); }
+.clip { position: absolute; left: 50%; top: -13px; width: 64px; height: 23px; margin-left: -32px; border-radius: 7px; background: #c9ced9; border: 3px solid #232a52; }
+.strip { display: flex; justify-content: space-between; align-items: center; flex: none; height: 42px; padding: 0 20px; border-radius: 18px 18px 0 0; background: var(--color); font-size: 18px; }
+.cover { display: block; width: calc(100% - 24px); margin: 12px 12px 0; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 10px; -webkit-user-drag: none; }
+.words { display: block; padding: 10px 20px 16px; }
+.words h2 { font-size: 27px; font-weight: 900; }
+.words p { font-size: 17px; font-weight: 600; line-height: 1.5; color: #535a7e; white-space: pre-line; }
+.enter { display: none; }
+.error { padding-top: 60px; font-size: 20px; }
+
+/* 只有一個遊戲時，用一張大卡片 */
+.single { grid-template: minmax(0, 1fr) / minmax(0, 1fr); align-content: stretch; padding: 0 8vw 30px; }
+.single .game { padding-top: 50px; display: flex; align-items: flex-start; }
+.single .badge { display: grid; width: 100%; max-height: 100%; grid-template: 42px auto / 1.5fr 1fr; }
+.single .strip { grid-column: 1 / 3; }
+.single .cover { width: calc(100% - 14px); height: calc(100% - 28px); max-height: calc(100dvh - 240px); margin: 14px 0 14px 14px; }
+.single .words { align-self: center; padding: 0 24px 0 34px; }
+.single h2 { font-size: 48px; line-height: 1.3; }
+.single p { font-size: 21px; }
+.single .enter { display: inline-block; margin-top: 28px; padding: 14px 34px; border-radius: 12px; background: #232a52; color: #fff; font-size: 23px; }
+
+@media (orientation: portrait) {
+  .single { align-content: start; grid-template-rows: auto; }
+  .single .badge { display: flex; }
+  .single .cover { width: calc(100% - 28px); height: auto; max-height: none; margin-right: 14px; margin-bottom: 0; }
+  .single .words { align-self: flex-start; padding: 22px 34px 32px; }
+}

@@ -24,29 +24,11 @@ npm run preview
 
 `npm run preview` 在本機 http://localhost:4173 開啟建置好的版本。
 
-## 修改「職業配對」的文字和題目
+## 各遊戲的說明
 
-改 `games/occupation-matching/content/content.json`，再執行 `npm run build`。
+- 職業配對（改題目、加圖）：[games/occupation-matching/README.md](games/occupation-matching/README.md)
 
-- `zh`、`en`：中文和英文名稱。
-- `color`：職員證的顏色，寫成 `#ee6f50` 這種格式。證件號碼按職業在檔案內的次序自動編排。
-- `items`：這個職業的正確物品。
-- `workplace`、`duty`：正確的場所和職責。
-- `avoid`：不可以當干擾項的物品、場所或職責，例如獸醫的 `stethoscope`。
-
-圖片檔名就是 id，例如物品 `hose` 用 `content/items/hose.webp`。缺圖或寫錯 id 時，建置會停止並列出錯誤，網站維持原來的版本。
-
-### 加入新圖
-
-把原圖放進 `people/`、`items/`、`workplaces/`、`duties/` 資料夾，然後執行（需要 `pip install pillow numpy scipy`）：
-
-```bash
-python3 tools/prepare-images.py <原圖資料夾> games/occupation-matching/content
-```
-
-資料夾內只放新圖，同名的舊圖會被覆蓋。人物要用白色背景的全身圖，工具會自動去背；如果手臂和身體之間仍有白色，要自己修掉。
-
-### 字體
+## 字體
 
 中文字用「昭源環方」（Chiron GoRound TC，OFL 授權，可免費使用）。建置時會自動抽出用到的字，新增文字後重新執行 `npm run build` 就可以。
 

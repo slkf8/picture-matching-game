@@ -1,0 +1,23 @@
+{
+  "name": "occupation-matching",
+  "version": "2.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "font": "node ../../scripts/make-font.mjs src/font.css src content/content.json",
+    "dev": "npm run font && vite",
+    "check": "node check-content.mjs",
+    "build": "node check-content.mjs && npm run font && tsc && vite build"
+  },
+  "dependencies": {
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^19.0.2",
+    "@types/react-dom": "^19.0.2",
+    "@vitejs/plugin-react": "^4.3.4",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.7"
+  }
+}
